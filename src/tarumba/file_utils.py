@@ -14,6 +14,8 @@ import tarumba.config as t_config
 import tarumba.constants as t_constants
 from tarumba.gui import current as t_gui
 
+MAX_CONTROL_CHAR = 32
+
 
 def makedirs(path):
     """
@@ -358,15 +360,16 @@ def _safe_extracted_path(root, path):
     except (TypeError, ValueError) as ex:
         raise ValueError(_("unsafe archive path: %(path)s") % {"path": path}) from ex
 
-    if (
+    unsafe_checks = (
         not posix_path.parts
         or posix_path.is_absolute()
         or windows_path.is_absolute()
         or windows_path.drive
         or ".." in posix_path.parts
         or ".." in windows_path.parts
-        or any(ord(char) < 32 for char in path)
-    ):
+        or any(ord(char) < MAX_CONTROL_CHAR for char in path)
+    )
+    if unsafe_checks:
         raise ValueError(_("unsafe archive path: %(path)s") % {"path": path})
 
     root_path = os.path.realpath(root)
