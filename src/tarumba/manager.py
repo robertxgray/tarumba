@@ -277,6 +277,7 @@ def extract_archive(args):
     """
 
     t_file_utils.check_read_file(args.archive)
+    t_file_utils.check_write_folder(os.getcwd())
 
     backend = t_classifier.detect_format(args.backend, args.archive, t_constants.OPERATION_EXTRACT)
 
