@@ -110,7 +110,6 @@ class Executor:
         :raises AssertionError: An archiver process is not running
         """
 
-        t_gui.debug("send_line", line)
         if self.subprocess is None:
             raise AssertionError(_("an archiver process is not running"))
         self.subprocess.sendline(line)

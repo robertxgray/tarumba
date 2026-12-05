@@ -337,7 +337,7 @@ class Console(t_gui.Gui):
         """
 
         if t_config.get("main_b_debug"):
-            self.err_c.print_exception(show_locals=True)
+            self.err_c.print_exception(show_locals=False)
 
     def _get_localized_headers(self, headers):
         """

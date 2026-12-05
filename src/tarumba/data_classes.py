@@ -44,12 +44,16 @@ class Base:
 
     def __str__(self):
         """
-        Returns a string representation of the data.
+        Returns a string representation of the data with secrets redacted.
 
         :return: String
         """
 
-        return str(self.dictionary)
+        redacted = self.dictionary.copy()
+        for key in redacted:
+            if key.lower() in ("password", "passphrase", "secret", "token"):
+                redacted[key] = "<redacted>" if redacted[key] is not None else None
+        return str(redacted)
 
 
 class ListArgs(Base):
