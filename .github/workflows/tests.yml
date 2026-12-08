@@ -21,7 +21,7 @@ jobs:
           packages: 7zip 7zip-standalone p7zip-full bzip2 gzip rar tar xz-utils zip unzip
           version: 1.0
       - name: Fetch code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
       - name: Install hatch
         uses: pypa/hatch@install
       - name: Run tests
