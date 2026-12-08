@@ -100,7 +100,7 @@ class TestArchiver:
         "Add links to the archive"
 
         # https://github.com/p7zip-project/p7zip/issues/39
-        if test_params.binary in (test_utils.X7ZA, test_utils.P7ZIP):
+        if test_params.binary in (test_utils.X7Z, test_utils.X7ZA, test_utils.P7ZIP):
             return
 
         backend = t_classifier.detect_format(test_params.backend, test_params.archive, t_constants.OPERATION_ADD)
@@ -195,7 +195,7 @@ class TestArchiver:
                 TEST, os.path.join(test_utils.PATH2, test_utils.FILE1), archive_folder=test_params.archive
             )
             # https://github.com/p7zip-project/p7zip/issues/39
-            if test_params.binary not in (test_utils.X7ZA, test_utils.P7ZIP):
+            if test_params.binary not in (test_utils.X7Z, test_utils.X7ZA, test_utils.P7ZIP):
                 test_utils.assert_link_exists(TEST, test_utils.LINK1, archive_folder=test_params.archive)
             test_utils.assert_file_exists(TEST, test_utils.LINK2, archive_folder=test_params.archive)
             test_utils.assert_file_exists(
@@ -226,7 +226,7 @@ class TestArchiver:
             test_utils.assert_file_exists(TEST, os.path.join(test_utils.PATH1, test_utils.FILE1))
             test_utils.assert_file_exists(TEST, os.path.join(test_utils.PATH2, test_utils.FILE1))
             # https://github.com/p7zip-project/p7zip/issues/39
-            if test_params.binary not in (test_utils.X7ZA, test_utils.P7ZIP):
+            if test_params.binary not in (test_utils.X7Z, test_utils.X7ZA, test_utils.P7ZIP):
                 test_utils.assert_link_exists(TEST, test_utils.LINK1)
             test_utils.assert_file_exists(TEST, test_utils.LINK2)
             test_utils.assert_file_exists(TEST, test_utils.FILE_ABS.lstrip("/"), use_preffix=False)
@@ -252,7 +252,7 @@ class TestArchiver:
                 TEST, os.path.join(test_utils.PATH2, test_utils.FILE1), archive_folder=test_params.archive
             )
             # https://github.com/p7zip-project/p7zip/issues/39
-            if test_params.binary not in (test_utils.X7ZA, test_utils.P7ZIP):
+            if test_params.binary not in (test_utils.X7Z, test_utils.X7ZA, test_utils.P7ZIP):
                 test_utils.assert_link_exists(TEST, test_utils.LINK1, archive_folder=test_params.archive)
             test_utils.assert_file_exists(TEST, test_utils.LINK2, archive_folder=test_params.archive)
             test_utils.assert_file_exists(
