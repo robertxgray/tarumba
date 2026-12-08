@@ -118,6 +118,16 @@ class Backend(ABC):
 
         return self.mime[0] in (t_constants.MIME_CPIO, t_constants.MIME_TAR)
 
+    def can_extract_absolute(self):
+        """
+        Returns true if the backend can extract absolute paths safely.
+
+        :return: True of False
+        """
+
+        # Most are not vulnerable, if any
+        return True
+
     def listing_from_archive_stat(self, archive_stat, column):
         """
         Returns listing info obtained from the archive stats.

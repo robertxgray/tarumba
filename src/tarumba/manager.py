@@ -308,7 +308,7 @@ def extract_archive(args):
             list_commands, list_args.get("backend").LIST_PATTERNS, list_args.get("backend").parse_list, list_args
         )
         extract_args.put("contents", t_utils.output_2_contents(list_args.get("output")))
-        t_file_utils.validate_archive_members(extract_args.get("contents"))
+        t_file_utils.validate_archive_members(extract_args.get("contents"), extract_args)
         extract_args.put("password", list_args.get("password"))
         t_file_utils.check_extract_create_folder(extract_args)
         total = len(extract_args.get("contents"))

@@ -344,52 +344,60 @@ def check_extract_create_folder(extract_args):
         extract_args.put("destination", ext_path)
 
 
-def _safe_extracted_path(root, path):
+def _safe_extracted_path(root, path, extract_args):
     """
-    Resolves an archive path below a root without following it outside that root.
+    Resolves a file path below a root without following it outside that root.
 
     :param root: Root extraction path
     :param path: Relative archive path
+    :param extract_args: ExtractArgs object
     :return: Safe filesystem path
-    :raises ValueError: The archive path is unsafe
+    :raises ValueError: The file path is unsafe
     """
 
+    backend = extract_args.get("backend")
+    interpreted_path = path.lstrip("/") if backend.can_extract_absolute() else path
+
     try:
-        posix_path = pathlib.PurePosixPath(path)
-        windows_path = pathlib.PureWindowsPath(path)
+        posix_path = pathlib.PurePosixPath(interpreted_path)
+        windows_path = pathlib.PureWindowsPath(interpreted_path)
     except (TypeError, ValueError) as ex:
-        raise ValueError(_("unsafe archive path: %(path)s") % {"path": path}) from ex
+        raise ValueError(_("unsafe file path in archive: %(path)s") % {"path": path}) from ex
+
+    unsafe_absolute = (
+        False if backend.can_extract_absolute() else posix_path.is_absolute() or windows_path.is_absolute()
+    )
 
     unsafe_checks = (
-        not posix_path.parts
-        or posix_path.is_absolute()
-        or windows_path.is_absolute()
+        unsafe_absolute
+        or not posix_path.parts
         or windows_path.drive
         or ".." in posix_path.parts
         or ".." in windows_path.parts
         or any(ord(char) < MAX_CONTROL_CHAR for char in path)
     )
     if unsafe_checks:
-        raise ValueError(_("unsafe archive path: %(path)s") % {"path": path})
+        raise ValueError(_("unsafe file path in archive: %(path)s") % {"path": path})
 
     root_path = os.path.realpath(root)
     candidate = os.path.join(root, *posix_path.parts)
     candidate_path = os.path.realpath(candidate)
     if os.path.commonpath((root_path, candidate_path)) != root_path:
-        raise ValueError(_("unsafe archive path: %(path)s") % {"path": path})
+        raise ValueError(_("unsafe file path in archive: %(path)s") % {"path": path})
     return candidate
 
 
-def validate_archive_members(contents):
+def validate_archive_members(contents, extract_args):
     """
-    Validates archive member names before invoking an extraction backend.
+    Validates file paths in the archive before invoking an extraction backend.
 
     :param contents: Archive member names
-    :raises ValueError: An archive member path is unsafe
+    :param backend: Archiver backend
+    :raises ValueError: A file path is unsafe
     """
 
     for path in contents:
-        _safe_extracted_path(".", path)
+        _safe_extracted_path(".", path, extract_args)
 
 
 def _move_extracted_file(file, dest_path):
@@ -448,7 +456,7 @@ def _move_extracted(file, source_path, extract_args):
     mod_file = _get_extracted_path(file, extract_args.get("path"))
     if not mod_file:  # Nothing to do
         return True
-    dest_path = _safe_extracted_path(extract_args.get("destination"), mod_file)
+    dest_path = _safe_extracted_path(extract_args.get("destination"), mod_file, extract_args)
 
     makedirs(os.path.dirname(dest_path))
     # Destination doesn't exist
@@ -486,7 +494,7 @@ def pop_and_move_extracted(extract_args):
 
     if len(extract_args.get("contents")) > 0:
         file = extract_args.get("contents").pop()
-        source_path = _safe_extracted_path(extract_args.get("tmp_dir"), file)
+        source_path = _safe_extracted_path(extract_args.get("tmp_dir"), file, extract_args)
         if os.path.lexists(source_path):
             moved = _move_extracted(file, source_path, extract_args)
             if moved:
@@ -505,7 +513,7 @@ def update_extracted_stat_folders(extract_args):
     for folder in reversed(extract_args.get("stat_folders")):
         mod_folder = _get_extracted_path(folder, extract_args.get("path"))
         if mod_folder:
-            dest_path = _safe_extracted_path(extract_args.get("destination"), mod_folder)
-            tmp_folder_path = _safe_extracted_path(tmp_dir, folder)
+            dest_path = _safe_extracted_path(extract_args.get("destination"), mod_folder, extract_args)
+            tmp_folder_path = _safe_extracted_path(tmp_dir, folder, extract_args)
             mode = os.stat(tmp_folder_path).st_mode
             os.chmod(dest_path, mode)

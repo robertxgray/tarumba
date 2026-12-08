@@ -150,8 +150,8 @@ msgstr "%(filename)s ya existe en %(archive)s. Quiere sobrescribirlo?"
 msgid "path modification %(path)s can't be applied to %(filename)s"
 msgstr "la modificación de ruta %(path)s no se puede aplicar a %(filename)s"
 
-msgid "unsafe archive path: %(path)s"
-msgstr "ruta de archivo peligrosa: %(path)s"
+msgid "unsafe file path in archive path: %(path)s"
+msgstr "ruta de fichero peligrosa en el archivo: %(path)s"
 
 msgid "yes"
 msgstr "sí"
